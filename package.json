@@ -1,0 +1,23 @@
+{
+  "name": "shiguang-diary",
+  "version": "0.1.0",
+  "description": "拾光日記：把平凡的日子，慢慢收藏。",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "samples": "node scripts/make-samples.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dollyswim/shiguang-diary.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dollyswim/shiguang-diary/issues"
+  },
+  "homepage": "https://github.com/dollyswim/shiguang-diary#readme",
+  "devDependencies": {
+    "docx": "^9.16.2",
+    "fflate": "^0.8.2"
+  },
+  "type": "module",
+  "private": true
+}

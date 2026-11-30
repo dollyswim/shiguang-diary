@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾光日記｜Word 匯出原型</title>
+<style>
+  :root { --bg:#F8F5EB; --btn:#829778; --leaf:#DDE5D5; --tea:#DCC9B2; --title:#485C43; --text:#45483F; --card:#FFFEFB; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif; }
+  main { max-width:520px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { color:var(--title); font-size:28px; margin:8px 0 4px; }
+  p.note { font-size:14px; line-height:1.7; }
+  .card { background:var(--card); border-radius:16px; box-shadow:0 2px 10px rgba(72,92,67,.1); padding:16px; margin:14px 0; }
+  h2 { font-size:17px; color:var(--title); margin:0 0 10px; }
+  button { font-size:16px; background:var(--btn); color:#fff; border:0; border-radius:12px; padding:12px 14px; margin:4px 4px 4px 0; cursor:pointer; }
+  button:disabled { opacity:.5; }
+  #log { font-size:13px; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>拾光日記</h1>
+  <p class="note">階段一原型：用測試日記產生 Word 檔，請下載後用 Microsoft Word 開啟，檢查 A4 版面、字型、照片與分頁。</p>
+  <div class="card">
+    <h2>內頁版型（單篇）</h2>
+    <button data-kind="A">A 純文字</button>
+    <button data-kind="B">B 單張照片</button>
+    <button data-kind="C">C 雙張照片</button>
+  </div>
+  <div class="card">
+    <h2>封面＋全部日記（5 篇）</h2>
+    <button data-cover="0">無照片</button>
+    <button data-cover="1">1 張</button>
+    <button data-cover="2">2 張</button>
+    <button data-cover="3">3 張</button>
+    <button data-cover="4">4 張</button>
+    <button data-cover="5">5 張</button>
+    <button data-cover="none">不加封面</button>
+  </div>
+  <div id="log" class="card">準備中…</div>
+</main>
+<script type="module">
+  import * as docx from './vendor/docx.mjs';
+  import { buildDiaryDocument } from './js/export/docx-builder.js';
+  import { exportFileName, dateRangeText } from './js/export/naming.js';
+  import { ENTRIES, COVER_PHOTO_SETS } from './js/dev/sample-entries.js';
+
+  const log = document.getElementById('log');
+  const images = new Map();
+  for (const name of ['landscape', 'portrait', 'square', 'wide']) {
+    const blob = await (await fetch(`test/fixtures/${name}.jpg`)).blob();
+    const bmp = await createImageBitmap(blob);
+    images.set(name, { data: new Uint8Array(await blob.arrayBuffer()), width: bmp.width, height: bmp.height, type: 'jpg' });
+    bmp.close();
+  }
+  log.textContent = '已載入測試照片，點上方按鈕產生 Word 檔。';
+
+  async function download(entries, cover) {
+    const t0 = performance.now();
+    const blob = await docx.Packer.toBlob(buildDiaryDocument(docx, { entries, images, cover }));
+    const name = exportFileName(entries, { coverTitle: cover?.title });
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000); // 匯出後釋放暫存資源
+    log.textContent = `已產生：${name}\n大小：${(blob.size / 1024).toFixed(0)} KB，耗時 ${(performance.now() - t0).toFixed(0)} ms`;
+    window.__lastExport = { name, size: blob.size };
+  }
+
+  const byId = (id) => ENTRIES.find((e) => e.id === id);
+  document.querySelectorAll('[data-kind]').forEach((b) => b.onclick = () =>
+    download([byId({ A: 'e1', B: 'e3', C: 'e4' }[b.dataset.kind])], null));
+  document.querySelectorAll('[data-cover]').forEach((b) => b.onclick = () => {
+    const n = b.dataset.cover;
+    download(ENTRIES, n === 'none' ? null : {
+      title: '拾光日記', subtitle: '二〇二六 · 秋冬', dateRange: dateRangeText(ENTRIES), author: '小拾',
+      phrase: '把平凡的日子，慢慢收藏。', photos: COVER_PHOTO_SETS[n].map((id) => images.get(id)),
+    });
+  });
+</script>
+</body>
+</html>
