@@ -11,7 +11,7 @@
 | 階段 | 內容 | 狀態 |
 |---|---|---|
 | 一 | Word 匯出原型 | ✅ 完成（Windows Word 實測通過） |
-| 二 | 日記核心功能 | 未開始 |
+| 二 | 日記核心功能 | ✅ 完成（`docs/PHASE2_REPORT.md`） |
 | 三 | 完整匯出（多選、封面設定、預覽） | 未開始 |
 | 四 | 視覺、備份還原、PWA 離線 | 未開始 |
 
@@ -33,13 +33,20 @@
 ```bash
 npm install
 npm test          # 單元測試
+npm run test:e2e  # 手機尺寸 E2E 測試（Playwright）
 npm run samples   # 重新產生 samples/ 的範例 Word 檔
-npx http-server . # 或任何靜態伺服器，開啟 /prototype.html 在瀏覽器產生 Word
+npx http-server . # 或任何靜態伺服器，開啟 /index.html 使用 App
 ```
 
 ## 目錄
 
 ```
+index.html                 App 入口
+js/app.js                  路由
+js/db.js                   IndexedDB 資料層
+js/diary.js                日記純邏輯（排序、搜尋、摘要）
+js/image.js                照片壓縮與縮圖
+js/views/                  首頁、編輯頁、設定頁
 js/export/layout.js        排版參數（A4、邊界、字級、顏色）
 js/export/docx-builder.js  Word 產生器（內頁 A/B/C、封面 0～5 張、頁碼）
 js/export/cover-layout.js  封面版型（依照片張數）

@@ -4,7 +4,8 @@
   "description": "拾光日記：把平凡的日子，慢慢收藏。",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "samples": "node scripts/make-samples.mjs"
+    "samples": "node scripts/make-samples.mjs",
+    "test:e2e": "node --test --test-concurrency=1 test/e2e/*.e2e.mjs"
   },
   "repository": {
     "type": "git",

@@ -7,8 +7,9 @@
 
 ## 專案
 - 規格：`docs/SPEC.md`（V1.2）。階段紀錄：`docs/PHASE*_REPORT.md`。
-- 純 HTML／CSS／JS 的 PWA，不需建置。測試：`npm test`。範例 Word 檔：`npm run samples`（輸出到 `samples/`）。
+- 純 HTML／CSS／JS 的 PWA，不需建置。測試：`npm test`（單元）、`npm run test:e2e`（Playwright 手機尺寸）。範例 Word 檔：`npm run samples`（輸出到 `samples/`）。
 - Word 排版參數集中在 `js/export/layout.js`，Word 產生器與預覽都從這裡取值，不要在別處寫死數字。
 - `vendor/docx.mjs` 是 npm `docx` 的 `dist/index.mjs` 副本；升級時兩邊版本要一致。
 - 保留既有存檔：IndexedDB 升級只新增欄位與 store，在遷移中補預設值，不刪除資料。
 - 未經使用者確認，不擴充規格範圍。
+- 改 JS／CSS 時升 `js/version.js` 的 `APP_VERSION`（階段四加入 Service Worker 後，快取版本跟著它）。
