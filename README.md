@@ -75,7 +75,8 @@ js/db.js                   IndexedDB 資料層
 js/diary.js                日記純邏輯（排序、搜尋、摘要）
 js/image.js                照片壓縮與縮圖
 js/backup.js               備份與還原（ZIP）
-js/illustration.js         首頁手繪插圖（SVG）
+images/desk.svg            首頁書桌插圖
+icons/mark.svg             小圖示（瀏覽器分頁、首頁標題）
 js/views/                  首頁、編輯頁、匯出頁、設定頁
 js/export/layout.js        Word 排版參數（A4、邊界、字級、顏色）
 js/export/docx-builder.js  Word 產生器（內頁 A/B/C、封面 0～5 張、頁碼）

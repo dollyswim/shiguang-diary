@@ -4,7 +4,6 @@ import { getAllEntries, getImage } from '../db.js';
 import { sortForList, searchEntries, summary } from '../diary.js';
 import { formatDiaryDate } from '../export/naming.js';
 import { selection, requestExport } from '../selection.js';
-import { DESK_SVG } from '../illustration.js';
 
 const PAGE_SIZE = 40;
 const thumbUrls = new Map(); // imageId → objectURL（整個 App 共用，刪除照片時釋放）
@@ -62,10 +61,10 @@ export async function renderHome(root) {
 
   root.replaceChildren(
     h('header', { class: 'topbar' },
-      h('h1', { class: 'app-name' }, '拾光日記'),
+      h('h1', { class: 'app-name' }, h('img', { class: 'app-mark', src: 'icons/mark.svg', width: 32, height: 32, alt: '' }), '拾光日記'),
       h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': '設定', html: ICONS.gear })),
     h('section', { class: 'hero' },
-      h('div', { class: 'hero-art', html: DESK_SVG }),
+      h('div', { class: 'hero-art' }, h('img', { src: 'images/desk.svg', width: 690, height: 335, alt: '窗邊陽光下的書桌，上面有攤開的筆記本、一杯茶、小盆栽和幾本書', decoding: 'async' })),
       h('p', { class: 'tagline' }, '把平凡的日子，慢慢收藏。'),
       h('p', { class: 'subline' }, '每一天，都有值得留下的片刻。'),
       h('a', { class: 'btn btn-primary btn-block', href: '#/new' }, '✎ 寫一篇日記')),

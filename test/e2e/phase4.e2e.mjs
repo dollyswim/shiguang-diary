@@ -43,7 +43,7 @@ const dbState = (page) => page.evaluate(async () => {
 
 test('首頁顯示手繪書桌插圖', async () => {
   const { ctx, page } = await newPage();
-  assert.equal(await page.locator('.hero-art svg[role=img]').count(), 1);
+  await page.waitForFunction(() => { const i = document.querySelector('.hero-art img'); return i && i.complete && i.naturalWidth > 0; });
   await ctx.close();
 });
 

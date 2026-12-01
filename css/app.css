@@ -51,11 +51,12 @@ button { cursor: pointer; }
 
 /* ── 頁首 ── */
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 4px; }
-.app-name { font-size: 28px; color: var(--title); margin: 0; letter-spacing: 0.08em; font-weight: 700; }
+.app-name { font-size: 28px; color: var(--title); margin: 0; letter-spacing: 0.08em; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.app-mark { width: 32px; height: 32px; border-radius: 8px; flex: none; }
 
 /* ── 首頁 ── */
 .hero { text-align: center; padding: 8px 0 18px; }
-.hero-art svg { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto 4px; }
+.hero-art img { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto 4px; }
 .tagline { font-size: 20px; color: var(--title); margin: 6px 0 2px; }
 .subline { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
 

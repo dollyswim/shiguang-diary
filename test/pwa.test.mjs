@@ -18,7 +18,7 @@ test('Service Worker 版本與 APP_VERSION 一致', () => {
 });
 
 test('SHELL 包含所有 App 檔案，且每個檔案都存在', () => {
-  const needed = [...walk('js').filter((f) => !f.startsWith('js/dev/')), ...walk('css'), ...walk('vendor'), ...walk('icons').filter((f) => f.endsWith('.png')), 'index.html', 'manifest.webmanifest'];
+  const needed = [...walk('js').filter((f) => !f.startsWith('js/dev/')), ...walk('css'), ...walk('vendor'), ...walk('icons'), ...walk('images'), 'index.html', 'manifest.webmanifest'];
   for (const f of needed) assert.ok(shell.includes(f), `SHELL 缺少 ${f}`);
   for (const f of shell.filter(Boolean)) assert.ok(existsSync(path.join(root, f)), `SHELL 列了不存在的 ${f}`);
 });

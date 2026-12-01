@@ -1,6 +1,6 @@
 // 拾光日記 Service Worker：安裝時快取 App 外殼，之後可離線使用。
 // 改動任何 JS／CSS／圖示時，升級 js/version.js 的 APP_VERSION，並同步修改這裡的 VERSION（單元測試會檢查兩者一致、SHELL 完整）。
-const VERSION = '0.4.0';
+const VERSION = '0.4.1';
 const CACHE = `shiguang-${VERSION}`;
 const SHELL = [
   './',
@@ -11,8 +11,8 @@ const SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/icon-maskable.svg',
-  './icons/icon.svg',
+  './icons/mark.svg',
+  './images/desk.svg',
   './js/app.js',
   './js/backup.js',
   './js/db.js',
@@ -24,7 +24,6 @@ const SHELL = [
   './js/export/naming.js',
   './js/export/photo-fit.js',
   './js/export/preview.js',
-  './js/illustration.js',
   './js/image.js',
   './js/selection.js',
   './js/ui.js',
