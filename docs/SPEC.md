@@ -243,7 +243,7 @@ ZIP 格式，內含 `manifest.json`（版本、篇數、照片數、檢查碼）
 1. **階段一：Word 匯出原型** ✅（見 `docs/PHASE1_REPORT.md`）
 2. **階段二：日記核心** ✅（見 `docs/PHASE2_REPORT.md`）：IndexedDB、新增／編輯／刪除、自動儲存、照片壓縮、列表與搜尋
 3. **階段三：完整匯出** ✅（見 `docs/PHASE3_REPORT.md`）：多選、封面設定、預覽、下載與分享
-4. **階段四：視覺與資料安全**：手帳介面、首頁插圖、備份與還原、PWA 離線、Android 實機測試
+4. **階段四：視覺與資料安全** ✅ 功能完成、待 Android 實機測試（見 `docs/PHASE4_REPORT.md`）：手帳介面、首頁插圖、備份與還原、PWA 離線、Android 實機測試
 
 ## 14. 驗收標準
 

@@ -4,6 +4,7 @@ import { getAllEntries, getImage } from '../db.js';
 import { sortForList, searchEntries, summary } from '../diary.js';
 import { formatDiaryDate } from '../export/naming.js';
 import { selection, requestExport } from '../selection.js';
+import { DESK_SVG } from '../illustration.js';
 
 const PAGE_SIZE = 40;
 const thumbUrls = new Map(); // imageId → objectURL（整個 App 共用，刪除照片時釋放）
@@ -64,7 +65,7 @@ export async function renderHome(root) {
       h('h1', { class: 'app-name' }, '拾光日記'),
       h('a', { class: 'icon-btn', href: '#/settings', 'aria-label': '設定', html: ICONS.gear })),
     h('section', { class: 'hero' },
-      h('div', { html: ICONS.leaves }),
+      h('div', { class: 'hero-art', html: DESK_SVG }),
       h('p', { class: 'tagline' }, '把平凡的日子，慢慢收藏。'),
       h('p', { class: 'subline' }, '每一天，都有值得留下的片刻。'),
       h('a', { class: 'btn btn-primary btn-block', href: '#/new' }, '✎ 寫一篇日記')),

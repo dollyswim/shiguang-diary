@@ -105,6 +105,40 @@ export async function cleanupOrphanImages() {
   return removed;
 }
 
+/**
+ * 還原備份（單一交易，失敗時全部不生效）
+ * @param {object} o
+ * @param {Array} o.entries  要寫入的日記
+ * @param {Array} o.images  要寫入的照片紀錄
+ * @param {Array} o.deleteImageIds  被取代的日記不再使用的舊照片
+ */
+export async function applyRestore({ entries = [], images = [], deleteImageIds = [] }) {
+  const db = await openDB();
+  const tx = db.transaction(['entries', 'images'], 'readwrite');
+  const imgStore = tx.objectStore('images');
+  for (const id of deleteImageIds) imgStore.delete(id);
+  for (const img of images) imgStore.put(img);
+  for (const e of entries) tx.objectStore('entries').put(e);
+  await done(tx);
+}
+
+/** 讀出所有照片的大小（預估備份容量用，不讀照片本體以外的資料也需整筆讀出） */
+export async function imageSizes() {
+  const db = await openDB();
+  const map = new Map();
+  await new Promise((resolve, reject) => {
+    const req = db.transaction('images').objectStore('images').openCursor();
+    req.onsuccess = () => {
+      const c = req.result;
+      if (!c) return resolve();
+      map.set(c.key, c.value.size || c.value.blob?.size || 0);
+      c.continue();
+    };
+    req.onerror = () => reject(req.error);
+  });
+  return map;
+}
+
 export async function getSetting(key, fallback = null) {
   const db = await openDB();
   const row = await reqP(db.transaction('settings').objectStore('settings').get(key));

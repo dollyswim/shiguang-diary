@@ -112,7 +112,7 @@ export async function renderEditor(root, { id } = {}) {
     }
   };
   const removePhoto = async (i) => {
-    if (!(await confirmDialog('要移除這張照片嗎？'))) return;
+    if (!(await confirmDialog('要移除這張照片嗎？', '刪除'))) return;
     const [p] = photos.splice(i, 1);
     if (p) URL.revokeObjectURL(p.url);
     renderPhotos();

@@ -12,4 +12,5 @@
 - `vendor/docx.mjs` 是 npm `docx` 的 `dist/index.mjs` 副本；升級時兩邊版本要一致。
 - 保留既有存檔：IndexedDB 升級只新增欄位與 store，在遷移中補預設值，不刪除資料。
 - 未經使用者確認，不擴充規格範圍。
-- 改 JS／CSS 時升 `js/version.js` 的 `APP_VERSION`（階段四加入 Service Worker 後，快取版本跟著它）。
+- 改 JS／CSS／圖示時：升 `js/version.js` 的 `APP_VERSION`，同步 `sw.js` 的 `VERSION`；新檔案加入 `sw.js` 的 `SHELL`（`npm test` 會檢查）。
+- 部署：GitHub Pages（`main` 分支根目錄），網址 `https://dollyswim.github.io/shiguang-diary/`。

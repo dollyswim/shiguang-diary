@@ -46,6 +46,38 @@ window.addEventListener('hashchange', () => { routing = routing.then(route); });
     return;
   }
   routing = routing.then(route);
+  registerServiceWorker();
   // 背景清除意外中斷留下、沒有日記使用的照片
   setTimeout(() => cleanupOrphanImages().catch(() => {}), 3000);
 })();
+
+// ── 離線與更新 ──
+// 有新版本時顯示提示，由使用者決定何時更新；更新前先把正在編輯的內容存好。
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  const bar = document.getElementById('update-bar');
+  let waiting = null;
+  const show = (w) => { waiting = w; bar.hidden = false; };
+  bar.querySelector('button').addEventListener('click', async () => {
+    bar.hidden = true;
+    if (cleanup) { const c = cleanup; cleanup = null; try { await c(); } catch (e) { console.error(e); } }
+    waiting?.postMessage({ type: 'SKIP_WAITING' });
+  });
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading || !waiting) return; // 第一次安裝不重新整理
+    reloading = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing;
+      w?.addEventListener('statechange', () => {
+        if (w.state === 'installed' && navigator.serviceWorker.controller) show(w);
+      });
+    });
+    // App 開著時，每小時檢查一次新版本
+    setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+  }).catch((e) => console.warn('離線功能啟用失敗', e));
+}

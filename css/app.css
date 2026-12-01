@@ -55,7 +55,7 @@ button { cursor: pointer; }
 
 /* ── 首頁 ── */
 .hero { text-align: center; padding: 8px 0 18px; }
-.hero svg { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto 6px; }
+.hero-art svg { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto 4px; }
 .tagline { font-size: 20px; color: var(--title); margin: 6px 0 2px; }
 .subline { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
 
@@ -90,12 +90,7 @@ button { cursor: pointer; }
 .editor-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; position: sticky; top: 0; background: var(--bg); z-index: 2; }
 .save-status { font-size: 13px; color: var(--muted); min-height: 20px; }
 .save-status.error { color: var(--danger); font-weight: 600; }
-.paper {
-  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 16px 20px;
-  /* 手帳橫線 */
-  background-image: linear-gradient(to bottom, transparent calc(1.8em - 1px), rgba(220, 201, 178, 0.45) 1px);
-  background-size: 100% 1.8em; background-position: 0 4px;
-}
+.paper { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 16px 20px; }
 .date-row { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--btn); }
 .date-row input[type="date"] {
   border: 1px solid var(--tea); border-radius: 8px; background: var(--card); padding: 6px 8px; font-size: 14px; color: var(--title);
@@ -105,8 +100,10 @@ button { cursor: pointer; }
   font-size: 20px; font-weight: 700; color: var(--title); padding: 10px 0 8px; margin: 6px 0 10px;
 }
 .content-input {
-  width: 100%; border: 0; background: transparent; outline: none; resize: none;
+  width: 100%; border: 0; outline: none; resize: none;
   font-size: 17px; line-height: 1.8; min-height: 12em; overflow: hidden; padding: 0;
+  /* 手帳橫線：畫在輸入框上，行距相同所以會對齊每一行文字 */
+  background: transparent linear-gradient(to bottom, transparent calc(1.8em - 1px), rgba(220, 201, 178, 0.55) 1px) 0 0 / 100% 1.8em local;
 }
 .title-input::placeholder, .content-input::placeholder { color: #B2AFA3; }
 
@@ -194,3 +191,17 @@ body.selecting #app { padding-bottom: 120px; }
   font-family: "Microsoft JhengHei", "微軟正黑體", "Noto Sans TC", system-ui, sans-serif; color: #45483F; overflow: hidden;
 }
 .preview-pages { --mm: 1mm; --pt: 1pt; }
+
+/* ── 設定頁：備份與還原 ── */
+.dialog-message, .restore-result { white-space: pre-line; }
+.restore-result { font-size: 14px; color: var(--title); margin-top: 10px; line-height: 1.8; }
+.year-row { display: flex; gap: 8px; }
+.select { flex: 1; min-height: 44px; border: 1px solid var(--tea); border-radius: 12px; background: #fff; padding: 0 10px; font-size: 16px; color: var(--title); }
+
+/* ── 新版本提示 ── */
+.update-bar {
+  position: fixed; left: var(--gutter); right: var(--gutter); top: calc(8px + env(safe-area-inset-top)); z-index: 20;
+  max-width: 608px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--title); color: #fff; border-radius: 12px; padding: 8px 8px 8px 14px; box-shadow: var(--shadow); font-size: 14px;
+}
+.update-bar[hidden] { display: none; }

@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F8F5EB">
+<meta name="description" content="把平凡的日子，慢慢收藏。">
 <title>拾光日記</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -21,6 +25,10 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" hidden></div>
+<div id="update-bar" class="update-bar" hidden>
+  <span>有新版本的拾光日記</span>
+  <button type="button" class="btn btn-small btn-soft">點此更新</button>
+</div>
 
 <script type="module" src="js/app.js"></script>
 </body>
