@@ -5,7 +5,7 @@ import * as docx from 'docx';
 import { unzipSync, strFromU8 } from 'fflate';
 import { buildDiaryDocument } from '../js/export/docx-builder.js';
 import { fitSingle, fitPair, coverCrop } from '../js/export/photo-fit.js';
-import { coverLayout } from '../js/export/cover-layout.js';
+import { coverLayout, COVER_BUDGET } from '../js/export/cover-layout.js';
 import { CONTENT } from '../js/export/layout.js';
 import { formatDiaryDate, sortForExport, exportFileName, sanitizeFileName, dateRangeText } from '../js/export/naming.js';
 import { ENTRIES, COVER_PHOTO_SETS, loadImages } from './sample-data.mjs';
@@ -117,4 +117,18 @@ test('字型寫在 Normal 樣式與每段文字上（Word 實測只設 docDefaul
   const runs = doc.match(/<w:r>(?:(?!<\/w:r>).)*?<w:t[ >](?:(?!<\/w:r>).)*?<\/w:r>/gs) || [];
   assert.ok(runs.length > 20);
   for (const r of runs) assert.ok(r.includes('w:eastAsia="Microsoft JhengHei"'), `文字段缺字型：${r.slice(0, 120)}`);
+});
+
+test('封面高度預算：標題區＋照片區在底部文字框之前結束（Word 實測封面 5 張曾溢出）', () => {
+  for (let n = 0; n <= 5; n++) {
+    const l = coverLayout(n);
+    const used = COVER_BUDGET.titleBlockMaxMm + l.photosHeightMm + l.rows.length * COVER_BUDGET.rowOverheadMm;
+    assert.ok(used <= COVER_BUDGET.metaTopMm, `${n} 張：預估 ${used}mm 超過 ${COVER_BUDGET.metaTopMm}mm`);
+  }
+});
+
+test('封面文字框段落寫在封面最前面', async () => {
+  const { doc } = await xmlOf({ entries: [ENTRIES[0]], cover: { title: '拾光日記', dateRange: '2026.11.28', photos: [] } });
+  const body = doc.slice(doc.indexOf('<w:body>'));
+  assert.ok(body.indexOf('<w:framePr') < body.indexOf('拾光日記'), '文字框在標題之前');
 });
