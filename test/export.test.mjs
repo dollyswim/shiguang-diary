@@ -101,3 +101,10 @@ test('封面文字超長會被截斷、空白選填欄位不輸出', async () =>
   assert.ok(doc.includes('一二三四五六七八九十甲乙') && !doc.includes('甲乙丙'));
   assert.ok(!doc.includes('w:sz w:val="36"'), '沒有副標題 18pt');
 });
+
+test('封面下方文字固定在頁面底部的文字框，且分節段落不在文字框內', async () => {
+  const { doc } = await xmlOf({ entries: [ENTRIES[0]], cover: { title: '拾光日記', dateRange: '2026.11.28', author: '小拾', photos: [] } });
+  assert.equal((doc.match(/<w:framePr /g) || []).length >= 2, true);
+  const sectPara = doc.match(/<w:p>(?:(?!<w:p>).)*?<w:sectPr>/s)[0];
+  assert.ok(!sectPara.includes('framePr'), '分節符號不可在文字框段落');
+});

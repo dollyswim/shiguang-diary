@@ -20,6 +20,7 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
   const {
     Document, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, Footer, PageNumber,
     AlignmentType, BorderStyle, WidthType, TableLayoutType, VerticalAlign, HeightRule, LineRuleType,
+    FrameAnchorType,
   } = docx;
 
   const getImage = (id) => (images instanceof Map ? images.get(id) : images[id]);
@@ -59,9 +60,10 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
     });
 
   // 細線裝飾：一段只有下框線的空段落
-  const rule = (color, { afterPt = 12, indentMm = 0, sizeEighths = 6 } = {}) =>
+  const rule = (color, { afterPt = 12, indentMm = 0, sizeEighths = 6, frame } = {}) =>
     new Paragraph({
       keepNext: true,
+      frame,
       indent: indentMm ? { left: mmToTwip(indentMm), right: mmToTwip(indentMm) } : undefined,
       border: { bottom: { style: BorderStyle.SINGLE, size: sizeEighths, color, space: 1 } },
       spacing: { before: 0, after: afterPt * 20, line: 80, lineRule: LineRuleType.EXACT },
@@ -194,6 +196,7 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
       new Paragraph({
         alignment: opts.align ?? align,
         keepNext: true,
+        frame: opts.frame,
         spacing: { before: (opts.beforePt || 0) * 20, after: (opts.afterPt || 0) * 20, line: opts.line || 240, lineRule: LineRuleType.AUTO },
         children: [new TextRun({ text: t, size: halfPt(sizePt), color, bold: !!opts.bold, characterSpacing: opts.spacing || 0 })],
       });
@@ -223,12 +226,22 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
       out.push(photoRow(cells, layout.gapMm, row.heightMm, { polaroid: layout.polaroid }));
     });
 
-    // 下方文字區
-    out.push(spacer(id === 'plain' ? 40 : 8));
-    if (id !== 'shiguang') out.push(rule(COLOR.tea, { afterPt: 8, indentMm: 70 }));
-    if (dateRange) out.push(text(dateRange, SIZE_PT.coverMeta, COLOR.body, { align: metaAlign, afterPt: 2, spacing: 20 }));
-    if (author) out.push(text(author, SIZE_PT.coverMeta, COLOR.body, { align: metaAlign, afterPt: 2 }));
-    if (phrase) out.push(text(phrase, SIZE_PT.coverPhrase, COLOR.green, { align: metaAlign, beforePt: 4 }));
+    // 下方文字區：放在固定於頁面底部的文字框內，照片多寡都不影響位置，也不會擠出第二頁
+    // 文字框頂端固定在距頁面上緣 245mm 處（下邊界 2cm 以內約留 32mm 給 3～4 行文字）
+    const frame = {
+      type: 'absolute',
+      position: { x: mmToTwip(PAGE.marginMm), y: mmToTwip(PAGE.heightMm - PAGE.marginMm - 32) },
+      anchor: { horizontal: FrameAnchorType.PAGE, vertical: FrameAnchorType.PAGE },
+      width: mmToTwip(CONTENT.widthMm),
+    };
+    if (dateRange || author || phrase) {
+      if (id !== 'shiguang') out.push(rule(COLOR.tea, { afterPt: 8, indentMm: 70, frame }));
+      if (dateRange) out.push(text(dateRange, SIZE_PT.coverMeta, COLOR.body, { align: metaAlign, afterPt: 2, spacing: 20, frame }));
+      if (author) out.push(text(author, SIZE_PT.coverMeta, COLOR.body, { align: metaAlign, afterPt: 2, frame }));
+      if (phrase) out.push(text(phrase, SIZE_PT.coverPhrase, COLOR.green, { align: metaAlign, beforePt: 4, frame }));
+    }
+    // 分節符號會寫在本節最後一段；不能放在文字框段落裡，所以補一個極小的空段落
+    out.push(spacer(0.5));
     return out;
   };
 
