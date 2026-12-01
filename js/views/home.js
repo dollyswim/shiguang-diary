@@ -3,6 +3,7 @@ import { h, ICONS } from '../ui.js';
 import { getAllEntries, getImage } from '../db.js';
 import { sortForList, searchEntries, summary } from '../diary.js';
 import { formatDiaryDate } from '../export/naming.js';
+import { selection, requestExport } from '../selection.js';
 
 const PAGE_SIZE = 40;
 const thumbUrls = new Map(); // imageId → objectURL（整個 App 共用，刪除照片時釋放）
@@ -25,6 +26,39 @@ export async function renderHome(root) {
     oninput: () => { lastQuery = searchInput.value; apply(); },
   });
 
+  // ── 多篇選取 ──
+  const countEl = h('strong');
+  const selectBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-small select-toggle', onclick: () => setMode(!selection.active) });
+  const exportBtn = h('button', { type: 'button', class: 'btn btn-primary btn-small', onclick: () => requestExport(sortedSelected()) }, '匯出 Word');
+  const selectBar = h('div', { class: 'select-bar', role: 'toolbar', 'aria-label': '多篇選取' },
+    h('div', { class: 'select-count' }, '已選 ', countEl, ' 篇'),
+    h('div', { class: 'select-actions' },
+      h('button', { type: 'button', class: 'btn btn-soft btn-small', onclick: () => { filtered.forEach((e) => selection.ids.add(e.id)); syncCards(); } }, '全選'),
+      h('button', { type: 'button', class: 'btn btn-ghost btn-small', onclick: () => { selection.ids.clear(); syncCards(); } }, '取消選取'),
+      exportBtn));
+  const sortedSelected = () => all.filter((e) => selection.ids.has(e.id)).map((e) => e.id);
+  const syncCards = () => {
+    // 已刪除的日記不留在選取清單
+    const existing = new Set(all.map((e) => e.id));
+    for (const id of selection.ids) if (!existing.has(id)) selection.ids.delete(id);
+    listEl.querySelectorAll('.entry-card').forEach((a) => {
+      const on = selection.ids.has(a.dataset.id);
+      a.classList.toggle('selected', on);
+      a.setAttribute('aria-checked', selection.active ? String(on) : null);
+      if (!selection.active) a.removeAttribute('aria-checked');
+    });
+    countEl.textContent = String(selection.ids.size);
+    exportBtn.disabled = selection.ids.size === 0;
+  };
+  const setMode = (on) => {
+    selection.active = on;
+    if (!on) selection.ids.clear();
+    document.body.classList.toggle('selecting', on);
+    selectBtn.textContent = on ? '完成' : '選取';
+    listEl.querySelectorAll('.entry-card').forEach((a) => a.setAttribute('role', on ? 'checkbox' : 'link'));
+    syncCards();
+  };
+
   root.replaceChildren(
     h('header', { class: 'topbar' },
       h('h1', { class: 'app-name' }, '拾光日記'),
@@ -34,10 +68,13 @@ export async function renderHome(root) {
       h('p', { class: 'tagline' }, '把平凡的日子，慢慢收藏。'),
       h('p', { class: 'subline' }, '每一天，都有值得留下的片刻。'),
       h('a', { class: 'btn btn-primary btn-block', href: '#/new' }, '✎ 寫一篇日記')),
-    h('label', { class: 'search' }, h('span', { html: ICONS.search }), searchInput),
+    h('div', { class: 'search-row' },
+      h('label', { class: 'search' }, h('span', { html: ICONS.search }), searchInput),
+      selectBtn),
     metaEl,
     listEl,
     sentinel,
+    selectBar,
   );
 
   // 縮圖延遲載入：卡片捲進畫面附近才從資料庫讀縮圖
@@ -63,7 +100,17 @@ export async function renderHome(root) {
   const card = (e) => {
     const firstImg = (e.imageIds || [])[0];
     return h('li', {},
-      h('a', { class: 'entry-card', href: `#/entry/${e.id}` },
+      h('a', {
+        class: `entry-card${selection.ids.has(e.id) ? ' selected' : ''}`, href: `#/entry/${e.id}`, 'data-id': e.id,
+        role: selection.active ? 'checkbox' : 'link',
+        onclick: (ev) => {
+          if (!selection.active) return;
+          ev.preventDefault();
+          if (selection.ids.has(e.id)) selection.ids.delete(e.id); else selection.ids.add(e.id);
+          syncCards();
+        },
+      },
+        h('span', { class: 'check', 'aria-hidden': 'true' }),
         h('div', { class: 'entry-text' },
           h('div', { class: 'entry-date' }, formatDiaryDate(e.diaryDate)),
           h('div', { class: 'entry-title' }, e.title?.trim() || '（無標題）'),
@@ -79,6 +126,7 @@ export async function renderHome(root) {
     const next = filtered.slice(shown, shown + PAGE_SIZE);
     listEl.append(...next.map(card));
     shown += next.length;
+    if (selection.active) syncCards();
   };
 
   const apply = () => {
@@ -102,6 +150,7 @@ export async function renderHome(root) {
   pageObserver.observe(sentinel);
 
   apply();
+  setMode(selection.active);
 
-  return () => { thumbObserver.disconnect(); pageObserver.disconnect(); };
+  return () => { thumbObserver.disconnect(); pageObserver.disconnect(); document.body.classList.remove('selecting'); };
 }

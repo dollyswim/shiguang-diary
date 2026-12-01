@@ -17,7 +17,8 @@
   "homepage": "https://github.com/dollyswim/shiguang-diary#readme",
   "devDependencies": {
     "docx": "^9.16.2",
-    "fflate": "^0.8.2"
+    "fflate": "^0.8.2",
+    "jszip": "^3.10.1"
   },
   "type": "module",
   "private": true

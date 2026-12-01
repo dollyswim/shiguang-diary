@@ -12,7 +12,7 @@
 |---|---|---|
 | 一 | Word 匯出原型 | ✅ 完成（Windows Word 實測通過） |
 | 二 | 日記核心功能 | ✅ 完成（`docs/PHASE2_REPORT.md`） |
-| 三 | 完整匯出（多選、封面設定、預覽） | 未開始 |
+| 三 | 完整匯出（多選、封面設定、預覽） | ✅ 完成（`docs/PHASE3_REPORT.md`） |
 | 四 | 視覺、備份還原、PWA 離線 | 未開始 |
 
 ## 階段一：檢查範例 Word 檔
@@ -46,7 +46,9 @@ js/app.js                  路由
 js/db.js                   IndexedDB 資料層
 js/diary.js                日記純邏輯（排序、搜尋、摘要）
 js/image.js                照片壓縮與縮圖
-js/views/                  首頁、編輯頁、設定頁
+js/views/                  首頁、編輯頁、匯出頁、設定頁
+js/export/preview.js       A4 示意預覽（與 Word 共用排版參數）
+js/export/export-file.js   產生 Word、下載與分享
 js/export/layout.js        排版參數（A4、邊界、字級、顏色）
 js/export/docx-builder.js  Word 產生器（內頁 A/B/C、封面 0～5 張、頁碼）
 js/export/cover-layout.js  封面版型（依照片張數）

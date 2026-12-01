@@ -5,6 +5,7 @@ import { newEntry, isBlank, isValidDate, swapPair, MAX_PHOTOS } from '../diary.j
 import { compressImage, ImageReadError } from '../image.js';
 import { formatDiaryDate } from '../export/naming.js';
 import { releaseThumb } from './home.js';
+import { requestExport } from '../selection.js';
 
 const AUTOSAVE_MS = 800;
 let persistAsked = false;
@@ -185,15 +186,7 @@ export async function renderEditor(root, { id } = {}) {
   async function exportWord() {
     await save();
     if (isNew) { toast('先寫點內容，才能匯出喔。'); return; }
-    try {
-      const { exportEntries } = await import('../export/export-file.js');
-      toast('正在產生 Word 檔…');
-      const name = await exportEntries([{ ...draft, imageIds: persistedImageIds }]);
-      toast(`已匯出：${name}`);
-    } catch (e) {
-      console.error(e);
-      toast('匯出失敗，日記內容沒有受到影響。請再試一次。', 5000);
-    }
+    requestExport([draft.id]);
   }
 
   async function removeEntry() {

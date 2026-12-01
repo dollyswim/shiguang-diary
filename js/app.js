@@ -2,10 +2,12 @@
 // #/            首頁／日記列表
 // #/new         新增日記
 // #/entry/:id   查看／編輯日記
+// #/export      匯出設定與預覽
 // #/settings    設定
 import { renderHome } from './views/home.js';
 import { renderEditor } from './views/editor.js';
 import { renderSettings } from './views/settings.js';
+import { renderExport } from './views/export.js';
 import { cleanupOrphanImages, openDB } from './db.js';
 import { h } from './ui.js';
 
@@ -25,6 +27,7 @@ async function route() {
     if (hash === '#/new') cleanup = await renderEditor(root, {});
     else if (hash.startsWith('#/entry/')) cleanup = await renderEditor(root, { id: decodeURIComponent(hash.slice(8)) });
     else if (hash === '#/settings') cleanup = await renderSettings(root);
+    else if (hash === '#/export') cleanup = await renderExport(root);
     else cleanup = await renderHome(root);
   } catch (e) {
     console.error(e);

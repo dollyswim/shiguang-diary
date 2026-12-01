@@ -182,19 +182,156 @@ test('修改日期、搜尋、刪除日記', async () => {
   await ctx.close();
 });
 
-test('單篇匯出 Word', async () => {
+test('單篇匯出：從編輯頁進入匯出頁，預設不加封面', async () => {
   const { ctx, page, errors } = await newPage();
   await page.click('text=寫一篇日記');
   await page.fill('.title-input', '匯出測試');
   await page.fill('.content-input', '這篇要匯出。');
   await page.setInputFiles('input[type=file]', path.join(FIX, 'landscape.jpg'));
   await page.waitForSelector('.polaroid');
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=匯出 Word')]);
-  const file = await dl.path();
+  await page.click('text=匯出 Word');
+  await page.waitForSelector('body[data-ready="#/export"]');
+  assert.match(await page.textContent('.card'), /1 篇/);
+  assert.equal(await page.isChecked('.switch-row input'), false);
+  await page.waitForSelector('.a4');
+  assert.equal(await page.locator('.a4-cover').count(), 0);
+  assert.equal(await page.locator('.a4').count(), 1);
+  await page.click('text=確認匯出');
+  await page.waitForSelector('.result:not([hidden])');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=下載到手機')]);
   const { statSync } = await import('node:fs');
-  assert.ok(statSync(file).size > 20000);
-  await page.waitForFunction(() => /已匯出：\d{4}-\d{2}-\d{2}_匯出測試\.docx/.test(document.getElementById('toast').textContent));
+  assert.ok(statSync(await dl.path()).size > 20000);
+  assert.match(await page.textContent('.result .file-name'), /^\d{4}-\d{2}-\d{2}_匯出測試\.docx$/);
   assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('多篇選取、封面設定、預覽、匯出內容正確，封面文字會被記住', async () => {
+  const { ctx, page, errors } = await newPage();
+  // 準備 3 篇，前兩篇有照片
+  const specs = [['2026-11-28', '安靜的早晨', ['portrait.jpg']], ['2026-11-29', '銀杏', ['landscape.jpg', 'square.jpg']], ['2026-11-30', '晚餐', []]];
+  for (const [d, t, f] of specs) {
+    await page.click('text=寫一篇日記');
+    await page.fill('input[type=date]', d); await page.dispatchEvent('input[type=date]', 'change');
+    await page.fill('.title-input', t);
+    await page.fill('.content-input', `${t}的內容`);
+    if (f.length) { await page.setInputFiles('input[type=file]', f.map((x) => path.join(FIX, x))); await page.waitForSelector(`.polaroid:nth-of-type(${f.length})`); }
+    await waitSaved(page);
+    await page.click('[aria-label=返回]');
+    await page.waitForSelector('.entry-card');
+  }
+  // 多篇選取
+  await page.click('.select-toggle');
+  assert.ok(await page.isVisible('.select-bar'));
+  assert.ok(await page.isDisabled('.select-bar >> text=匯出 Word'));
+  await page.click('.entry-card >> text=晚餐');
+  await page.click('.entry-card >> text=安靜的早晨');
+  assert.equal(await page.textContent('.select-count strong'), '2');
+  assert.match(page.url(), /#\/$/, '選取模式點卡片不會打開日記');
+  await page.click('text=全選');
+  assert.equal(await page.textContent('.select-count strong'), '3');
+  await page.click('text=取消選取');
+  assert.equal(await page.textContent('.select-count strong'), '0');
+  await page.click('.entry-card >> text=安靜的早晨');
+  await page.click('.entry-card >> text=銀杏');
+  await page.click('.select-bar >> text=匯出 Word');
+  await page.waitForSelector('body[data-ready="#/export"]');
+  assert.match(await page.textContent('.card'), /2 篇.*2026\.11\.28 – 2026\.11\.29.*3 張/s);
+
+  // 封面預設開啟、0 張 → 素雅
+  assert.equal(await page.isChecked('.switch-row input'), true);
+  assert.match(await page.textContent('.template-note'), /素雅（0 張/);
+  assert.equal(await page.inputValue('input[aria-label=日期範圍]'), '2026.11.28 – 2026.11.29');
+  await page.fill('input[aria-label=主標題]', '我們的秋天時光收藏冊超過十二字');
+  assert.equal((await page.inputValue('input[aria-label=主標題]')).length, 12, '主標題限 12 字');
+  await page.fill('input[aria-label=主標題]', '我們的秋天');
+  await page.fill('input[aria-label="作者（選填）"]', '小拾');
+  // 從日記選 3 張 → 歲月拼圖；再從相簿加 3 張 → 只能加到 5 張
+  await page.click('text=從日記選照片');
+  await page.waitForSelector('.picker button');
+  const pick = page.locator('.picker button');
+  assert.equal(await pick.count(), 3);
+  for (let i = 0; i < 3; i++) await pick.nth(i).click();
+  assert.match(await page.textContent('.template-note'), /歲月拼圖（3 張/);
+  await page.setInputFiles('.card input[type=file]', [path.join(FIX, 'wide.jpg'), path.join(FIX, 'portrait.jpg'), path.join(FIX, 'square.jpg')]);
+  await page.waitForFunction(() => document.querySelectorAll('.cover-photo').length === 5);
+  assert.match(await page.textContent('.template-note'), /時光收藏（5 張/);
+  assert.match(await page.textContent('#toast'), /最多 5 張/);
+  // 調整順序、刪除一張 → 4 張
+  await page.locator('.cover-photo').nth(0).locator('[aria-label=往後]').click();
+  await page.locator('.cover-photo').nth(4).locator('[aria-label=刪除]').click();
+  await page.waitForFunction(() => document.querySelectorAll('.cover-photo').length === 4);
+  assert.match(await page.textContent('.template-note'), /歲月拼圖（4 張/);
+
+  // 預覽：封面 + 2 篇，封面有 4 張照片、標題正確
+  await page.waitForFunction(() => document.querySelectorAll('.a4-cover img').length === 4);
+  assert.equal(await page.locator('.a4').count(), 3);
+  assert.match(await page.textContent('.a4-cover'), /我們的秋天.*小拾/s);
+
+  // 版面不可超出手機寬度（超出時手機會縮小整頁，按鈕位置跟著錯開）
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && innerWidth === 412), true, '沒有水平捲動');
+  // 匯出並檢查 docx 內容
+  await page.click('text=確認匯出');
+  await page.waitForSelector('.result:not([hidden])');
+  assert.match(await page.textContent('.result .file-name'), /^我們的秋天_\d{8}\.docx$/);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('text=下載到手機')]);
+  const { readFileSync } = await import('node:fs');
+  const { unzipSync, strFromU8 } = await import('fflate');
+  const files = unzipSync(new Uint8Array(readFileSync(await dl.path())));
+  const doc = strFromU8(files['word/document.xml']);
+  assert.ok(doc.includes('我們的秋天') && doc.includes('小拾') && doc.includes('2026.11.28 – 2026.11.29'));
+  assert.equal((doc.match(/<w:sectPr>/g) || []).length, 2, '封面與內頁兩節');
+  assert.equal((doc.match(/<wp:inline/g) || []).length, 4 + 3, '封面 4 張＋內頁 3 張');
+  assert.ok(doc.indexOf('安靜的早晨') < doc.indexOf('銀杏'), '由舊至新');
+  assert.ok(!doc.includes('晚餐'), '沒選的日記不匯出');
+
+  // 再次進入匯出頁：封面文字被記住
+  await page.click('text=回到首頁');
+  await page.waitForSelector('.select-bar');
+  await page.click('.select-bar >> text=匯出 Word');
+  await page.waitForSelector('body[data-ready="#/export"]');
+  assert.equal(await page.inputValue('input[aria-label=主標題]'), '我們的秋天');
+  assert.equal(await page.inputValue('input[aria-label="作者（選填）"]'), '小拾');
+  assert.equal(await page.locator('.cover-photo').count(), 0, '封面照片不保存');
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('重新整理匯出頁時提示回到首頁', async () => {
+  const { ctx, page } = await newPage();
+  await page.goto(`${base}/index.html#/export`);
+  await page.reload();
+  await page.waitForSelector('body[data-ready="#/export"]');
+  assert.match(await page.textContent('.empty'), /沒有要匯出的日記/);
+  await ctx.close();
+});
+
+test('每個頁面在手機寬度都沒有水平捲動', async () => {
+  const { ctx, page } = await newPage();
+  const noOverflow = async (label) => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && innerWidth === 412), true, `${label} 超出手機寬度`);
+  await noOverflow('空白首頁');
+  await page.click('text=寫一篇日記');
+  await page.fill('.title-input', '一個很長很長很長很長很長很長很長很長很長很長很長很長很長很長的標題');
+  await page.setInputFiles('input[type=file]', [path.join(FIX, 'wide.jpg'), path.join(FIX, 'portrait.jpg')]);
+  await page.waitForSelector('.polaroid:nth-of-type(2)');
+  await noOverflow('編輯頁');
+  await waitSaved(page);
+  await page.click('[aria-label=返回]');
+  await page.waitForSelector('.entry-card');
+  await page.click('.select-toggle');
+  await page.click('.entry-card');
+  await noOverflow('選取模式');
+  await page.click('.select-bar >> text=匯出 Word');
+  await page.waitForSelector('.a4');
+  await page.check('.switch-row input');
+  await page.click('text=從日記選照片');
+  await page.locator('.picker button').nth(0).click();
+  await page.locator('.picker button').nth(1).click();
+  await page.waitForFunction(() => document.querySelectorAll('.a4-cover img').length === 2);
+  await noOverflow('匯出頁');
+  await page.goto(`${base}/index.html#/settings`);
+  await page.waitForSelector('.card');
+  await noOverflow('設定頁');
   await ctx.close();
 });
 
