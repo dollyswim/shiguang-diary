@@ -23,6 +23,10 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
     FrameAnchorType,
   } = docx;
 
+  // 字型直接寫在每段文字上：只寫在 docDefaults 時，Word 會退回主題字型（新細明體）
+  const FONTS = { ascii: FONT.name, eastAsia: FONT.name, hAnsi: FONT.name, cs: FONT.name };
+  const run = (opts) => new TextRun({ font: FONTS, ...opts });
+
   const getImage = (id) => (images instanceof Map ? images.get(id) : images[id]);
   const halfPt = ptToHalfPt;
   const NONE = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
@@ -56,7 +60,7 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
   const spacer = (mm) =>
     new Paragraph({
       spacing: { before: 0, after: 0, line: Math.max(20, mmToTwip(mm)), lineRule: LineRuleType.EXACT },
-      children: [new TextRun({ text: '', size: 2 })],
+      children: [run({ text: '', size: 2 })],
     });
 
   // 細線裝飾：一段只有下框線的空段落
@@ -67,7 +71,7 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
       indent: indentMm ? { left: mmToTwip(indentMm), right: mmToTwip(indentMm) } : undefined,
       border: { bottom: { style: BorderStyle.SINGLE, size: sizeEighths, color, space: 1 } },
       spacing: { before: 0, after: afterPt * 20, line: 80, lineRule: LineRuleType.EXACT },
-      children: [new TextRun({ text: '', size: 2 })],
+      children: [run({ text: '', size: 2 })],
     });
 
   // 一列照片：用無框線表格排版，欄寬固定、整列不可跨頁拆開
@@ -126,7 +130,7 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
         pageBreakBefore: !isFirst,
         keepNext: true,
         spacing: { before: 0, after: 80 },
-        children: [new TextRun({ text: formatDiaryDate(entry.diaryDate), size: halfPt(SIZE_PT.diaryDate), color: COLOR.green })],
+        children: [run({ text: formatDiaryDate(entry.diaryDate), size: halfPt(SIZE_PT.diaryDate), color: COLOR.green })],
       }),
     );
     const title = entry.title && entry.title.trim();
@@ -135,7 +139,7 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
         new Paragraph({
           keepNext: true,
           spacing: { before: 0, after: 120, line: 300, lineRule: LineRuleType.AUTO },
-          children: [new TextRun({ text: title, size: halfPt(SIZE_PT.diaryTitle), bold: true, color: COLOR.title })],
+          children: [run({ text: title, size: halfPt(SIZE_PT.diaryTitle), bold: true, color: COLOR.title })],
         }),
       );
     }
@@ -146,7 +150,7 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
       out.push(
         new Paragraph({
           spacing: { before: 0, after: 120, line: Math.round(240 * LINE_SPACING), lineRule: LineRuleType.AUTO },
-          children: line ? [new TextRun({ text: line, size: halfPt(SIZE_PT.diaryBody), color: COLOR.body })] : [],
+          children: line ? [run({ text: line, size: halfPt(SIZE_PT.diaryBody), color: COLOR.body })] : [],
         }),
       );
     }
@@ -198,7 +202,7 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
         keepNext: true,
         frame: opts.frame,
         spacing: { before: (opts.beforePt || 0) * 20, after: (opts.afterPt || 0) * 20, line: opts.line || 240, lineRule: LineRuleType.AUTO },
-        children: [new TextRun({ text: t, size: halfPt(sizePt), color, bold: !!opts.bold, characterSpacing: opts.spacing || 0 })],
+        children: [run({ text: t, size: halfPt(sizePt), color, bold: !!opts.bold, characterSpacing: opts.spacing || 0 })],
       });
 
     const out = [];
@@ -249,7 +253,7 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
     children: [
       new Paragraph({
         alignment: AlignmentType.CENTER,
-        children: [new TextRun({ children: ['— ', PageNumber.CURRENT, ' —'], size: halfPt(SIZE_PT.pageNumber), color: COLOR.muted })],
+        children: [run({ children: ['— ', PageNumber.CURRENT, ' —'], size: halfPt(SIZE_PT.pageNumber), color: COLOR.muted })],
       }),
     ],
   });
@@ -274,13 +278,20 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
       default: {
         document: {
           run: {
-            font: { ascii: FONT.name, eastAsia: FONT.name, hAnsi: FONT.name, cs: FONT.name },
+            font: FONTS,
             size: halfPt(SIZE_PT.diaryBody),
             color: COLOR.body,
             language: { value: 'zh-TW', eastAsia: 'zh-TW' },
           },
         },
       },
+      paragraphStyles: [
+        {
+          id: 'Normal',
+          name: 'Normal',
+          run: { font: FONTS, size: halfPt(SIZE_PT.diaryBody), color: COLOR.body, language: { value: 'zh-TW', eastAsia: 'zh-TW' } },
+        },
+      ],
     },
     sections,
   });

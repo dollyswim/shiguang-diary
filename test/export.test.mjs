@@ -108,3 +108,13 @@ test('封面下方文字固定在頁面底部的文字框，且分節段落不�
   const sectPara = doc.match(/<w:p>(?:(?!<w:p>).)*?<w:sectPr>/s)[0];
   assert.ok(!sectPara.includes('framePr'), '分節符號不可在文字框段落');
 });
+
+test('字型寫在 Normal 樣式與每段文字上（Word 實測只設 docDefaults 會退回新細明體）', async () => {
+  const { doc, styles } = await xmlOf({ entries: ENTRIES, cover: { title: '拾光日記', dateRange: 'x', photos: [] } });
+  const normal = styles.match(/<w:style w:type="paragraph" w:default="1" w:styleId="Normal">.*?<\/w:style>/s)
+    || styles.match(/<w:style[^>]*w:styleId="Normal"[^>]*>.*?<\/w:style>/s);
+  assert.ok(normal && normal[0].includes('w:eastAsia="Microsoft JhengHei"'), 'Normal 樣式有微軟正黑體');
+  const runs = doc.match(/<w:r>(?:(?!<\/w:r>).)*?<w:t[ >](?:(?!<\/w:r>).)*?<\/w:r>/gs) || [];
+  assert.ok(runs.length > 20);
+  for (const r of runs) assert.ok(r.includes('w:eastAsia="Microsoft JhengHei"'), `文字段缺字型：${r.slice(0, 120)}`);
+});
