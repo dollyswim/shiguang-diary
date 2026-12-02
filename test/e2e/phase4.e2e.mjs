@@ -136,8 +136,9 @@ test('安裝後離線也能開啟、寫日記、匯出 Word', async () => {
   await page.waitForSelector('body[data-ready]');
   assert.match(await page.textContent('.app-name'), /拾光日記/);
   await addEntry(page, '2026-12-01', '離線寫的日記', ['landscape.jpg']);
+  await page.click('.export-start');
   await page.click('.entry-card >> text=離線寫的日記');
-  await page.click('text=匯出 Word');
+  await page.click('.select-bar >> text=下一步');
   await page.waitForSelector('.a4');
   await page.click('text=確認匯出');
   await page.waitForSelector('.result:not([hidden])');

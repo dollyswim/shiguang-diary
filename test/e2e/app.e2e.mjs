@@ -182,14 +182,24 @@ test('修改日期、搜尋、刪除日記', async () => {
   await ctx.close();
 });
 
-test('單篇匯出：從編輯頁進入匯出頁，預設不加封面', async () => {
+test('單篇匯出：首頁「匯出 Word」勾一篇，預設不加封面；編輯頁沒有匯出按鈕', async () => {
   const { ctx, page, errors } = await newPage();
+  assert.ok(await page.isDisabled('.export-start'), '沒有日記時不能匯出');
   await page.click('text=寫一篇日記');
   await page.fill('.title-input', '匯出測試');
   await page.fill('.content-input', '這篇要匯出。');
   await page.setInputFiles('input[type=file]', path.join(FIX, 'landscape.jpg'));
   await page.waitForSelector('.polaroid');
-  await page.click('text=匯出 Word');
+  assert.equal(await page.locator('.editor-actions >> text=匯出 Word').count(), 0, '編輯頁不放匯出');
+  await waitSaved(page);
+  await page.click('[aria-label=返回]');
+  await page.waitForSelector('.entry-card');
+  assert.ok(!(await page.isVisible('.select-hint')));
+  await page.click('.export-start');
+  assert.ok(await page.isVisible('.select-hint'), '顯示勾選提示');
+  assert.match(await page.textContent('.export-start'), /取消匯出/);
+  await page.click('.entry-card');
+  await page.click('.select-bar >> text=下一步');
   await page.waitForSelector('body[data-ready="#/export"]');
   assert.match(await page.textContent('.card'), /1 篇/);
   assert.equal(await page.isChecked('.switch-row input'), false);
@@ -221,20 +231,20 @@ test('多篇選取、封面設定、預覽、匯出內容正確，封面文字�
     await page.waitForSelector('.entry-card');
   }
   // 多篇選取
-  await page.click('.select-toggle');
+  await page.click('.export-start');
   assert.ok(await page.isVisible('.select-bar'));
-  assert.ok(await page.isDisabled('.select-bar >> text=匯出 Word'));
+  assert.ok(await page.isDisabled('.select-bar >> text=下一步'));
   await page.click('.entry-card >> text=晚餐');
   await page.click('.entry-card >> text=安靜的早晨');
   assert.equal(await page.textContent('.select-count strong'), '2');
   assert.match(page.url(), /#\/$/, '選取模式點卡片不會打開日記');
-  await page.click('text=全選');
+  await page.click('.select-bar >> text=全選');
   assert.equal(await page.textContent('.select-count strong'), '3');
-  await page.click('text=取消選取');
+  await page.click('.select-bar >> text=清除');
   assert.equal(await page.textContent('.select-count strong'), '0');
   await page.click('.entry-card >> text=安靜的早晨');
   await page.click('.entry-card >> text=銀杏');
-  await page.click('.select-bar >> text=匯出 Word');
+  await page.click('.select-bar >> text=下一步');
   await page.waitForSelector('body[data-ready="#/export"]');
   assert.match(await page.textContent('.card'), /2 篇.*2026\.11\.28 – 2026\.11\.29.*3 張/s);
 
@@ -288,7 +298,7 @@ test('多篇選取、封面設定、預覽、匯出內容正確，封面文字�
   // 再次進入匯出頁：封面文字被記住
   await page.click('text=回到首頁');
   await page.waitForSelector('.select-bar');
-  await page.click('.select-bar >> text=匯出 Word');
+  await page.click('.select-bar >> text=下一步');
   await page.waitForSelector('body[data-ready="#/export"]');
   assert.equal(await page.inputValue('input[aria-label=主標題]'), '我們的秋天');
   assert.equal(await page.inputValue('input[aria-label="作者（選填）"]'), '小拾');
@@ -318,10 +328,10 @@ test('每個頁面在手機寬度都沒有水平捲動', async () => {
   await waitSaved(page);
   await page.click('[aria-label=返回]');
   await page.waitForSelector('.entry-card');
-  await page.click('.select-toggle');
+  await page.click('.export-start');
   await page.click('.entry-card');
   await noOverflow('選取模式');
-  await page.click('.select-bar >> text=匯出 Word');
+  await page.click('.select-bar >> text=下一步');
   await page.waitForSelector('.a4');
   await page.check('.switch-row input');
   await page.click('text=從日記選照片');

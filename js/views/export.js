@@ -18,13 +18,13 @@ const fmtSize = (b) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` 
 export async function renderExport(root) {
   const wanted = new Set(exportRequest.ids);
   const entries = sortForExport((await getAllEntries()).filter((e) => wanted.has(e.id)));
-  const backHref = entries.length === 1 ? `#/entry/${entries[0].id}` : '#/';
+  const backHref = '#/';
   const topbar = h('div', { class: 'editor-bar' },
     h('a', { class: 'icon-btn', href: backHref, 'aria-label': '返回', html: ICONS.back }),
     h('strong', { style: 'color:var(--title);font-size:18px' }, '匯出 Word'),
     h('span', { style: 'width:44px' }));
   if (!entries.length) {
-    root.replaceChildren(topbar, h('p', { class: 'empty' }, '沒有要匯出的日記。請從首頁選取日記，或在日記頁按「匯出 Word」。'), h('a', { class: 'btn btn-ghost btn-block', href: '#/' }, '回到首頁'));
+    root.replaceChildren(topbar, h('p', { class: 'empty' }, '沒有要匯出的日記。請回首頁按「匯出 Word」，勾選要匯出的日記。'), h('a', { class: 'btn btn-ghost btn-block', href: '#/' }, '回到首頁'));
     return null;
   }
 

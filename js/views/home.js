@@ -28,14 +28,24 @@ export async function renderHome(root) {
 
   // ── 多篇選取 ──
   const countEl = h('strong');
-  const selectBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-small select-toggle', onclick: () => setMode(!selection.active) });
-  const exportBtn = h('button', { type: 'button', class: 'btn btn-primary btn-small', onclick: () => requestExport(sortedSelected()) }, '匯出 Word');
-  const selectBar = h('div', { class: 'select-bar', role: 'toolbar', 'aria-label': '多篇選取' },
+  // 首頁「匯出 Word」：按下後進入勾選模式，勾好按「下一步」進入匯出設定
+  const exportStart = h('button', {
+    type: 'button', class: 'btn btn-ghost btn-block export-start', disabled: !all.length,
+    onclick: () => {
+      if (selection.active) { setMode(false); return; }
+      setMode(true);
+      selectHint.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+  });
+  const nextBtn = h('button', { type: 'button', class: 'btn btn-primary btn-small', onclick: () => requestExport(sortedSelected()) }, '下一步 ›');
+  const selectHint = h('div', { class: 'select-hint' }, '請勾選要匯出成 Word 的日記，可以用搜尋找日記，或按「全選」。');
+  const selectBar = h('div', { class: 'select-bar', role: 'toolbar', 'aria-label': '勾選要匯出的日記' },
     h('div', { class: 'select-count' }, '已選 ', countEl, ' 篇'),
     h('div', { class: 'select-actions' },
       h('button', { type: 'button', class: 'btn btn-soft btn-small', onclick: () => { filtered.forEach((e) => selection.ids.add(e.id)); syncCards(); } }, '全選'),
-      h('button', { type: 'button', class: 'btn btn-ghost btn-small', onclick: () => { selection.ids.clear(); syncCards(); } }, '取消選取'),
-      exportBtn));
+      h('button', { type: 'button', class: 'btn btn-ghost btn-small', onclick: () => { selection.ids.clear(); syncCards(); } }, '清除'),
+      h('button', { type: 'button', class: 'btn btn-ghost btn-small', onclick: () => setMode(false) }, '取消'),
+      nextBtn));
   const sortedSelected = () => all.filter((e) => selection.ids.has(e.id)).map((e) => e.id);
   const syncCards = () => {
     // 已刪除的日記不留在選取清單
@@ -48,13 +58,14 @@ export async function renderHome(root) {
       if (!selection.active) a.removeAttribute('aria-checked');
     });
     countEl.textContent = String(selection.ids.size);
-    exportBtn.disabled = selection.ids.size === 0;
+    nextBtn.disabled = selection.ids.size === 0;
   };
   const setMode = (on) => {
     selection.active = on;
     if (!on) selection.ids.clear();
     document.body.classList.toggle('selecting', on);
-    selectBtn.textContent = on ? '完成' : '選取';
+    exportStart.textContent = on ? '✕ 取消匯出' : '📄 匯出 Word';
+    selectHint.hidden = !on;
     listEl.querySelectorAll('.entry-card').forEach((a) => a.setAttribute('role', on ? 'checkbox' : 'link'));
     syncCards();
   };
@@ -67,10 +78,12 @@ export async function renderHome(root) {
       h('div', { class: 'hero-art' }, h('img', { src: 'images/desk.svg', width: 690, height: 335, alt: '窗邊陽光下的書桌，上面有攤開的筆記本、一杯茶、小盆栽和幾本書', decoding: 'async' })),
       h('p', { class: 'tagline' }, '把平凡的日子，慢慢收藏。'),
       h('p', { class: 'subline' }, '每一天，都有值得留下的片刻。'),
-      h('a', { class: 'btn btn-primary btn-block', href: '#/new' }, '✎ 寫一篇日記')),
+      h('div', { class: 'hero-actions' },
+        h('a', { class: 'btn btn-primary btn-block', href: '#/new' }, '✎ 寫一篇日記'),
+        exportStart)),
     h('div', { class: 'search-row' },
-      h('label', { class: 'search' }, h('span', { html: ICONS.search }), searchInput),
-      selectBtn),
+      h('label', { class: 'search' }, h('span', { html: ICONS.search }), searchInput)),
+    selectHint,
     metaEl,
     listEl,
     sentinel,

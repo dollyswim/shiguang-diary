@@ -5,7 +5,6 @@ import { newEntry, isBlank, isValidDate, swapPair, MAX_PHOTOS } from '../diary.j
 import { compressImage, ImageReadError } from '../image.js';
 import { formatDiaryDate } from '../export/naming.js';
 import { releaseThumb } from './home.js';
-import { requestExport } from '../selection.js';
 
 const AUTOSAVE_MS = 800;
 let persistAsked = false;
@@ -132,9 +131,8 @@ export async function renderEditor(root, { id } = {}) {
         photoSection,
         fileInput),
       h('div', { class: 'editor-actions' },
-        h('button', { type: 'button', class: 'btn btn-primary btn-block', onclick: exportWord }, '匯出 Word'),
         h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: removeEntry }, '刪除這篇日記')),
-      h('p', { class: 'hint' }, '內容會自動儲存在這台裝置上。')));
+      h('p', { class: 'hint' }, '內容會自動儲存在這台裝置上。要匯出 Word，請回首頁按「匯出 Word」勾選日記。')));
   requestAnimationFrame(grow);
   if (isNew) titleInput.focus({ preventScroll: true });
 
@@ -182,13 +180,7 @@ export async function renderEditor(root, { id } = {}) {
   document.addEventListener('visibilitychange', onHidden);
   window.addEventListener('pagehide', save);
 
-  // ── 匯出與刪除 ──
-  async function exportWord() {
-    await save();
-    if (isNew) { toast('先寫點內容，才能匯出喔。'); return; }
-    requestExport([draft.id]);
-  }
-
+  // ── 刪除 ──
   async function removeEntry() {
     if (!(await confirmDialog('確定要刪除這篇日記嗎？刪除後無法復原。'))) return;
     deleted = true;

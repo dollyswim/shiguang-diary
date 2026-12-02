@@ -142,7 +142,6 @@ button { cursor: pointer; }
 /* ── 多篇選取 ── */
 .search-row { display: flex; gap: 8px; align-items: center; margin: 18px 0 12px; }
 .search-row .search { flex: 1; margin: 0; }
-.select-toggle { flex: none; min-height: 44px; }
 .check { display: none; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--tea); align-self: center; background: #fff; }
 body.selecting .check { display: block; }
 .entry-card.selected { border-left-color: var(--btn); background: #F3F6EF; }
@@ -206,3 +205,8 @@ body.selecting #app { padding-bottom: 120px; }
   background: var(--title); color: #fff; border-radius: 12px; padding: 8px 8px 8px 14px; box-shadow: var(--shadow); font-size: 14px;
 }
 .update-bar[hidden] { display: none; }
+
+/* 首頁匯出入口與勾選提示 */
+.hero-actions { display: grid; gap: 10px; }
+.select-hint { background: var(--leaf); color: var(--title); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 0 10px; scroll-margin-top: 12px; }
+.select-hint[hidden] { display: none; }
