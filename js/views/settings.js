@@ -5,6 +5,8 @@ import { APP_VERSION } from '../version.js';
 import { buildBackup, readBackup, planRestore, normalizeEntry, backupFileName, entryYears, estimateBackupBytes, BackupError } from '../backup.js';
 import { downloadBlob, canShareFile, shareFile } from '../export/export-file.js';
 import { loadScript } from '../vendor-loader.js';
+import { createLock, changePin, changeQuestion, PIN_LENGTH } from '../lock-core.js';
+import { askNewPin, askQuestion, confirmCurrentPin } from '../lock-ui.js';
 
 const fmtSize = (b) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const fmtTime = (iso) => {
@@ -154,7 +156,8 @@ export async function renderSettings(root) {
       h('div', { class: 'stat-row' }, h('span', {}, '照片總張數'), countEls.images),
       row('預估使用容量', usage),
       row('持久化儲存', persisted ? '已啟用' : '尚未啟用')),
-    h('section', { class: 'card' },
+    await lockCard(root),
+    h('section', { class: 'card backup-card' },
       h('h2', {}, '備份'),
       h('div', { class: 'stat-row' }, h('span', {}, '上次備份'), lastEl),
       remindEl,
@@ -180,4 +183,57 @@ export async function renderSettings(root) {
       row('App 版本', APP_VERSION)),
   );
   return null;
+}
+
+// ── 密碼鎖設定 ──
+async function lockCard(root) {
+  const lock = await getSetting('lock');
+  const on = !!lock?.enabled;
+  const rerender = () => renderSettings(root);
+  const btn = (label, cls, onclick) => h('button', { type: 'button', class: `btn ${cls} btn-block lock-btn`, onclick }, label);
+
+  async function enable() {
+    const pin = await askNewPin('設定密碼');
+    if (!pin) return;
+    const qa = await askQuestion();
+    if (!qa) { toast('已取消，密碼鎖沒有開啟。'); return; }
+    await setSetting('lock', await createLock(pin, qa.question, qa.answer));
+    toast('已開啟密碼鎖');
+    rerender();
+  }
+  async function editPin() {
+    if (!(await confirmCurrentPin(lock, '修改密碼'))) return;
+    const pin = await askNewPin('設定新密碼');
+    if (!pin) return;
+    await setSetting('lock', await changePin(lock, pin));
+    toast('已修改密碼');
+  }
+  async function editQuestion() {
+    if (!(await confirmCurrentPin(lock, '修改提示問題'))) return;
+    const qa = await askQuestion(lock.question);
+    if (!qa) return;
+    await setSetting('lock', await changeQuestion(lock, qa.question, qa.answer));
+    toast('已修改提示問題');
+    rerender();
+  }
+  async function disable() {
+    if (!(await confirmCurrentPin(lock, '關閉密碼鎖'))) return;
+    if (!(await confirmDialog('關閉後，打開 App 不需要密碼，任何拿到手機的人都能看到日記。確定要關閉嗎？', '關閉', { danger: true }))) return;
+    await setSetting('lock', { enabled: false });
+    toast('已關閉密碼鎖');
+    rerender();
+  }
+
+  return h('section', { class: 'card' },
+    h('h2', {}, '密碼鎖'),
+    h('div', { class: 'stat-row' }, h('span', {}, '狀態'), h('strong', { class: 'lock-status' }, on ? '已開啟' : '未開啟')),
+    on ? h('div', { class: 'stat-row' }, h('span', {}, '提示問題'), h('strong', {}, lock.question)) : null,
+    h('p', { class: 'hint', style: 'margin:6px 0 10px' }, on
+      ? '每次打開 App，或離開超過 1 分鐘再回來，都要輸入密碼。'
+      : `開啟後，打開 App 要先輸入 ${PIN_LENGTH} 位數字密碼，否則只會看到空白畫面。`),
+    h('div', { class: 'editor-actions' },
+      ...(on
+        ? [btn('修改密碼', 'btn-soft', editPin), btn('修改提示問題', 'btn-ghost', editQuestion), btn('關閉密碼鎖', 'btn-ghost', disable)]
+        : [btn('開啟密碼鎖', 'btn-primary', enable)])),
+    h('p', { class: 'hint', style: 'margin-top:10px' }, '密碼鎖會擋住畫面，但日記不會加密；匯出的 Word 與備份檔也沒有密碼，請妥善保管。'));
 }

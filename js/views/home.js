@@ -3,6 +3,7 @@ import { h, ICONS } from '../ui.js';
 import { getAllEntries, getImage } from '../db.js';
 import { sortForList, searchEntries, summary } from '../diary.js';
 import { formatDiaryDate } from '../export/naming.js';
+import { moodLabel, moodEmoji } from '../mood.js';
 import { selection, requestExport } from '../selection.js';
 
 const PAGE_SIZE = 40;
@@ -125,7 +126,7 @@ export async function renderHome(root) {
       },
         h('span', { class: 'check', 'aria-hidden': 'true' }),
         h('div', { class: 'entry-text' },
-          h('div', { class: 'entry-date' }, formatDiaryDate(e.diaryDate)),
+          h('div', { class: 'entry-date' }, formatDiaryDate(e.diaryDate), moodLabel(e) ? h('span', { class: 'entry-mood' }, `${moodEmoji(e)} ${moodLabel(e)}`) : null),
           h('div', { class: 'entry-title' }, e.title?.trim() || '（無標題）'),
           h('p', { class: 'entry-summary' }, summary(e.content) || '　')),
         firstImg && h('div', { class: 'entry-thumb' }, (() => {

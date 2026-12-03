@@ -210,3 +210,50 @@ body.selecting #app { padding-bottom: 120px; }
 .hero-actions { display: grid; gap: 10px; }
 .select-hint { background: var(--leaf); color: var(--title); border-radius: 12px; padding: 10px 14px; font-size: 14px; margin: 0 0 10px; scroll-margin-top: 12px; }
 .select-hint[hidden] { display: none; }
+
+/* ── 心情 ── */
+.mood-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 2px; }
+.mood-title { font-size: 14px; color: var(--btn); margin-right: 2px; }
+.mood-chip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 4px 10px;
+  border: 1px solid var(--tea); border-radius: 18px; background: #fff; color: var(--text); font-size: 14px;
+}
+.mood-chip[aria-pressed="true"] { background: var(--leaf); border-color: var(--btn); color: var(--title); font-weight: 700; }
+.mood-text { flex: 1 1 140px; min-height: 36px; border: 1px solid var(--tea); border-radius: 18px; padding: 4px 12px; font-size: 14px; background: #fff; }
+.mood-text[hidden] { display: none; }
+.entry-mood { margin-left: 8px; color: var(--title); }
+
+/* ── 密碼鎖 ── */
+body.locked #app, body.privacy #app { visibility: hidden; }
+body.locked .select-bar { display: none !important; }
+.lock-screen {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto;
+  display: flex; flex-direction: column; align-items: center; padding: calc(32px + env(safe-area-inset-top)) var(--gutter) 24px;
+}
+.lock-brand { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--title); font-size: 20px; font-weight: 700; letter-spacing: .1em; margin-bottom: 12px; }
+.lock-brand img { border-radius: 14px; }
+.lock-body { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+.pin-pad { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.pin-title { font-size: 18px; color: var(--title); margin: 8px 0 2px; }
+.pin-sub { font-size: 14px; color: var(--muted); margin: 0 0 8px; text-align: center; min-height: 1em; }
+.pin-dots { display: flex; gap: 14px; margin: 12px 0 6px; }
+.pin-dots span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--btn); }
+.pin-dots span.on { background: var(--btn); }
+.pin-msg { color: var(--danger); font-size: 14px; min-height: 22px; margin: 4px 0; text-align: center; }
+.pin-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.pin-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px 22px; margin-top: 6px; }
+.pin-key { width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--card); box-shadow: var(--shadow); font-size: 28px; color: var(--title); }
+.pin-key:active { background: var(--leaf); }
+.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+.link-btn { border: 0; background: none; color: var(--btn); font-size: 15px; padding: 12px; min-height: 44px; text-decoration: underline; }
+.lock-forgot { width: 100%; display: grid; gap: 10px; text-align: center; }
+.lock-question { font-size: 17px; color: var(--title); font-weight: 700; margin: 4px 0; }
+.lock-answer { width: 100%; min-height: 44px; border: 1px solid var(--tea); border-radius: 12px; padding: 8px 12px; font-size: 16px; background: #fff; }
+.lock-answer[hidden] { display: none; }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(69,72,63,.35); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 20px 20px 0 0; padding: 12px var(--gutter) calc(20px + env(safe-area-inset-bottom)); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; color: var(--title); font-size: 17px; }
+.sheet-content { display: grid; gap: 10px; justify-items: stretch; padding-top: 4px; }
+.mood-text:focus, .lock-answer:focus { outline: 2px solid var(--btn); outline-offset: 0; border-color: var(--btn); }

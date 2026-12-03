@@ -6,6 +6,13 @@ import { PAGE, CONTENT, FONT, SIZE_PT, COLOR, LINE_SPACING, PHOTO, COVER_LIMITS,
 import { fitSingle, fitPair, coverCrop } from './photo-fit.js';
 import { coverLayout, COVER_BUDGET } from './cover-layout.js';
 import { formatDiaryDate, sortForExport } from './naming.js';
+import { moodLabel } from '../mood.js';
+
+/** 日期行：「2026年11月30日　星期一」，有心情時加上「｜心情：高興」 */
+export function dateLine(entry) {
+  const mood = moodLabel(entry);
+  return mood ? `${formatDiaryDate(entry.diaryDate)}　｜　心情：${mood}` : formatDiaryDate(entry.diaryDate);
+}
 
 const clamp = (s, n) => (s ? String(s).trim().slice(0, n) : '');
 
@@ -130,7 +137,7 @@ export function buildDiaryDocument(docx, { entries, images, cover = null }) {
         pageBreakBefore: !isFirst,
         keepNext: true,
         spacing: { before: 0, after: 80 },
-        children: [run({ text: formatDiaryDate(entry.diaryDate), size: halfPt(SIZE_PT.diaryDate), color: COLOR.green })],
+        children: [run({ text: dateLine(entry), size: halfPt(SIZE_PT.diaryDate), color: COLOR.green })],
       }),
     );
     const title = entry.title && entry.title.trim();

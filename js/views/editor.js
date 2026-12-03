@@ -5,6 +5,7 @@ import { newEntry, isBlank, isValidDate, swapPair, MAX_PHOTOS } from '../diary.j
 import { compressImage, ImageReadError } from '../image.js';
 import { formatDiaryDate } from '../export/naming.js';
 import { releaseThumb } from './home.js';
+import { MOODS, MOOD_TEXT_MAX, withMoodDefaults } from '../mood.js';
 
 const AUTOSAVE_MS = 800;
 let persistAsked = false;
@@ -19,7 +20,7 @@ export async function renderEditor(root, { id } = {}) {
       root.replaceChildren(h('p', { class: 'empty' }, '找不到這篇日記，可能已經刪除。'), h('a', { class: 'btn btn-ghost btn-block', href: '#/' }, '回到首頁'));
       return null;
     }
-    draft = { ...found };
+    draft = withMoodDefaults(found);
     isNew = false;
   }
   let persistedImageIds = [...(draft.imageIds || [])];
@@ -48,6 +49,28 @@ export async function renderEditor(root, { id } = {}) {
     },
   });
   updateWeekday();
+
+  // ── 心情：點一下選取，再點一次取消；選「自訂」時可輸入文字 ──
+  const moodText = h('input', {
+    type: 'text', class: 'mood-text', maxlength: MOOD_TEXT_MAX, placeholder: '輸入心情，例如：期待', value: draft.moodText || '', 'aria-label': '自訂心情',
+    oninput: () => { draft.moodText = moodText.value; changed(); },
+  });
+  const moodButtons = MOODS.map((m) => h('button', {
+    type: 'button', class: 'mood-chip', 'data-mood': m.key, 'aria-pressed': 'false',
+    onclick: () => {
+      draft.mood = draft.mood === m.key ? '' : m.key;
+      syncMood();
+      if (draft.mood === 'custom') moodText.focus();
+      changed();
+    },
+  }, h('span', { 'aria-hidden': 'true' }, m.emoji), m.label));
+  const syncMood = () => {
+    moodButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mood === draft.mood)));
+    moodText.hidden = draft.mood !== 'custom';
+  };
+  const moodRow = h('div', { class: 'mood-row', role: 'group', 'aria-label': '今天的心情' },
+    h('span', { class: 'mood-title' }, '心情'), ...moodButtons, moodText);
+  syncMood();
 
   const titleInput = h('input', {
     class: 'title-input', type: 'text', placeholder: '標題（選填）', value: draft.title, maxlength: 100, 'aria-label': '標題',
@@ -126,6 +149,7 @@ export async function renderEditor(root, { id } = {}) {
         statusEl),
       h('article', { class: 'paper' },
         h('div', { class: 'date-row' }, dateInput, weekdayEl),
+        moodRow,
         titleInput,
         contentInput,
         photoSection,

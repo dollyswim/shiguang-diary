@@ -16,8 +16,8 @@ export function isValidDate(s) {
 }
 
 /** 這篇日記是不是完全空白（新日記空白時不建立） */
-export function isBlank({ title = '', content = '', imageIds = [] }) {
-  return !title.trim() && !content.trim() && imageIds.length === 0;
+export function isBlank({ title = '', content = '', imageIds = [], mood = '' }) {
+  return !title.trim() && !content.trim() && imageIds.length === 0 && !mood;
 }
 
 /** 列表排序：日期由新至舊，同一天較晚建立的在前 */
@@ -46,7 +46,7 @@ export function summary(content, n = 60) {
 
 /** 建立新日記物件 */
 export function newEntry(now = Date.now(), id = crypto.randomUUID()) {
-  return { id, diaryDate: todayString(new Date(now)), title: '', content: '', imageIds: [], createdAt: now, updatedAt: now };
+  return { id, diaryDate: todayString(new Date(now)), title: '', content: '', imageIds: [], mood: '', moodText: '', createdAt: now, updatedAt: now };
 }
 
 /** 照片陣列操作：交換兩張順序 */

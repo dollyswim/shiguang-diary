@@ -55,7 +55,7 @@ test('備份、依年份備份、還原（衝突保留較新）、無效備份�
 
   await page.goto(`${base}/index.html#/settings`);
   await page.waitForSelector('text=備份全部日記');
-  assert.match(await page.textContent('.card:nth-of-type(2)'), /尚未備份/);
+  assert.match(await page.textContent('.backup-card'), /尚未備份/);
   assert.ok(await page.isVisible('text=還沒有備份過'));
   // 依年份備份
   await page.selectOption('select[aria-label=備份年份]', '2026');
@@ -73,7 +73,7 @@ test('備份、依年份備份、還原（衝突保留較新）、無效備份�
   const zipPath = path.join(tmp, 'backup.zip');
   writeFileSync(zipPath, readFileSync(await dl.path()));
   assert.deepEqual(await page.evaluate(() => [window.__lastBackup.entryCount, window.__lastBackup.imageCount]), [3, 3]);
-  assert.doesNotMatch(await page.textContent('.card:nth-of-type(2)'), /尚未備份/);
+  assert.doesNotMatch(await page.textContent('.backup-card'), /尚未備份/);
   assert.ok(!(await page.isVisible('text=還沒有備份過')), '備份後提醒消失');
   const before = await dbState(page);
 

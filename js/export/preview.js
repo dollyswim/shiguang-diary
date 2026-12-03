@@ -3,7 +3,8 @@
 import { PAGE, CONTENT, SIZE_PT, COLOR, LINE_SPACING, PHOTO, COVER_LIMITS } from './layout.js';
 import { coverLayout, COVER_BUDGET } from './cover-layout.js';
 import { fitSingle, fitPair } from './photo-fit.js';
-import { formatDiaryDate, sortForExport } from './naming.js';
+import { sortForExport } from './naming.js';
+import { dateLine } from './docx-builder.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clamp = (s, n) => (s ? String(s).trim().slice(0, n) : '');
@@ -70,7 +71,7 @@ export function coverHtml(cover) {
 
 /** 內頁：A 純文字、B 單張、C 雙張 */
 export function entryHtml(entry, images, pageNo) {
-  let html = `<div style="font-size:${SIZE_PT.diaryDate}pt;color:${c(COLOR.green)};margin-bottom:4pt">${esc(formatDiaryDate(entry.diaryDate))}</div>`;
+  let html = `<div style="font-size:${SIZE_PT.diaryDate}pt;color:${c(COLOR.green)};margin-bottom:4pt">${esc(dateLine(entry))}</div>`;
   if (entry.title?.trim()) html += `<div style="font-size:${SIZE_PT.diaryTitle}pt;font-weight:700;color:${c(COLOR.title)};line-height:1.25;margin-bottom:6pt">${esc(entry.title.trim())}</div>`;
   html += `<div style="border-bottom:0.75pt solid ${c(COLOR.tea)};margin-bottom:14pt"></div>`;
   for (const line of String(entry.content || '').split('\n')) {

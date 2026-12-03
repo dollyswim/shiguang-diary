@@ -85,7 +85,8 @@ export async function buildBackup(JSZip, { entries, getImage, meta, onProgress =
 const isStr = (v) => typeof v === 'string';
 const isEntry = (e) => e && isStr(e.id) && isStr(e.diaryDate) && /^\d{4}-\d{2}-\d{2}$/.test(e.diaryDate)
   && typeof (e.title ?? '') === 'string' && typeof (e.content ?? '') === 'string'
-  && Array.isArray(e.imageIds ?? []) && (e.imageIds ?? []).length <= 2 && (e.imageIds ?? []).every(isStr);
+  && Array.isArray(e.imageIds ?? []) && (e.imageIds ?? []).length <= 2 && (e.imageIds ?? []).every(isStr)
+  && typeof (e.mood ?? '') === 'string' && typeof (e.moodText ?? '') === 'string';
 
 /**
  * 讀取並驗證備份檔。任何一項不符就丟出 BackupError，不會動到現有資料。
@@ -153,6 +154,8 @@ export function normalizeEntry(e) {
     title: e.title ?? '',
     content: e.content ?? '',
     imageIds: [...(e.imageIds ?? [])],
+    mood: e.mood ?? '',
+    moodText: e.moodText ?? '',
     createdAt: e.createdAt ?? now,
     updatedAt: e.updatedAt ?? now,
   };
